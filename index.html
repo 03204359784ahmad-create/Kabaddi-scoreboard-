@@ -1,72 +1,46 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="ur" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kabaddi Score Board</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#046a38">
+<meta name="theme-color" content="#007a3d">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Kabaddi Score Board","short_name":"Kabaddi","start_url":".","display":"standalone","background_color":"#111111","theme_color":"#007a3d","icons":[{"src":"IMG-20261226-WA0146.webp","sizes":"512x512","type":"image/webp"}]}'>
 <style>
-body{font-family:sans-serif;background:#111;color:#fff;text-align:center;margin:0;padding:12px}
-#splash{position:fixed;inset:0;background:#000;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center}
+body{font-family:sans-serif;background:#111;color:#fff;text-align:center;margin:0;padding:15px}
+#splash{position:fixed;inset:0;background:#000;z-index:9;display:flex;align-items:center;justify-content:center}
 #splash img{width:100%;height:85%;object-fit:cover}
-#splash h1{color:#00e676;margin:8px}
+h1{color:#00e676;margin:8px}
 .teams{display:flex;gap:10px}
 .team{flex:1;background:#222;border-radius:15px;padding:12px}
-.score{font-size:76px;font-weight:bold}
-button{font-size:22px;padding:12px 18px;margin:5px;border:0;border-radius:10px}
-.plus{background:#00c853;color:#fff}.minus{background:#d50000;color:#fff}
-#timer{font-size:72px;font-weight:bold;color:#ffeb3b;margin:10px}
-.raid{background:#ff9800;color:#fff;font-size:26px;padding:15px 28px}
-input{width:92%;font-size:21px;text-align:center;padding:8px;border-radius:8px;border:0}
+input{width:90%;font-size:20px;text-align:center;padding:8px;border-radius:8px;border:0}
+.score{font-size:80px;font-weight:bold}
+button{font-size:24px;padding:12px 18px;margin:5px;border:0;border-radius:10px;background:#00c853;color:#fff}
+.minus{background:#d50000}
+#timer{font-size:55px;font-weight:bold;color:#ffeb3b;margin:10px}
+.big{width:95%;background:#ff6f00;color:#fff;font-size:26px;padding:15px}
+#history{background:#222;border-radius:12px;padding:10px;margin-top:12px;font-size:21px;text-align:center}
 </style>
 </head>
 <body>
-<div id="splash"><img src="splash.png"><h1>Kabaddi Score Board</h1></div>
-<h1>🏆 کبڈی اسکور بورڈ</h1>
+<div id="splash"><img src="IMG-20261226-WA0146.webp"></div>
+<h1>Kabaddi Score Board</h1>
 <div class="teams">
-<div class="team"><input id="nameA" value="ٹیم A"><div class="score" id="scoreA">0</div>
-<button class="plus" onclick="change('A',1)">+1</button><button class="minus" onclick="change('A',-1)">-1</button></div>
-<div class="team"><input id="nameB" value="ٹیم B"><div class="score" id="scoreB">0</div>
-<button class="plus" onclick="change('B',1)">+1</button><button class="minus" onclick="change('B',-1)">-1</button></div>
+<div class="team"><input id="nameA" value="ٹیم A"><div class="score" id="scoreA">0</div><button onclick="change('A',1)">+1</button><button class="minus" onclick="change('A',-1)">-1</button></div>
+<div class="team"><input id="nameB" value="ٹیم B"><div class="score" id="scoreB">0</div><button onclick="change('B',1)">+1</button><button class="minus" onclick="change('B',-1)">-1</button></div>
 </div>
 <div id="timer">30</div>
-<button class="raid" id="raidBtn" onclick="toggleRaid()">▶ ریڈ شروع</button><br>
-<button onclick="resetAll()">نیا میچ</button>
+<button class="big" id="raidBtn" onclick="toggleRaid()">▶ شروع</button>
+<button class="big" onclick="resetAll()">نیا میچ</button>
+<div id="history"></div>
 <script>
-setTimeout(()=>document.getElementById('splash').style.display='none',3000);
-let a=0,b=0,time=30,running=false,interval=null,audio=null;
-function bolo(text){
- let u=new SpeechSynthesisUtterance(text);
- u.lang='ur-PK';u.rate=.9;u.pitch=1;u.volume=1;
- speechSynthesis.cancel();speechSynthesis.speak(u);
-}
-function change(t,v){
- if(t=='A'){a=Math.max(0,a+v);scoreA.innerText=a;
-  if(v>0)bolo('ایہ پوائنٹ '+nameA.value+' دا ہے، سکور ہو گیا '+a);}
- else{b=Math.max(0,b+v);scoreB.innerText=b;
-  if(v>0)bolo('ایہ پوائنٹ '+nameB.value+' دا ہے، سکور ہو گیا '+b);}
-}
-function whistle(long){
- if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
- audio.resume();let dur=long?1.2:.5;
- let o=audio.createOscillator(),g=audio.createGain(),l=audio.createOscillator(),lg=audio.createGain();
- o.type='square';o.frequency.value=2350;l.frequency.value=35;lg.gain.value=250;
- l.connect(lg);lg.connect(o.frequency);
- g.gain.setValueAtTime(.25,audio.currentTime);
- g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);
- o.connect(g);g.connect(audio.destination);o.start();l.start();
- o.stop(audio.currentTime+dur);l.stop(audio.currentTime+dur);
- if(navigator.vibrate)navigator.vibrate(long?[300,100,300]:200);
-}
-function toggleRaid(){
- if(!running){running=true;time=30;timer.innerText=time;raidBtn.innerText='⏹ ریڈ روکو';whistle(false);bolo('ریڈ شروع');
- interval=setInterval(()=>{time--;timer.innerText=time;if(time<=0)stopRaid(true)},1000)}
- else stopRaid(false);
-}
-function stopRaid(f){running=false;clearInterval(interval);raidBtn.innerText='▶ ریڈ شروع';whistle(f)}
-function resetAll(){a=0;b=0;time=30;scoreA.innerText=0;scoreB.innerText=0;timer.innerText=30;if(running)stopRaid(false)}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+setTimeout(()=>{document.getElementById('splash').style.display='none'},3000);
+let a=0,b=0,t=30,int=null,raids=[];
+function show(){scoreA.textContent=a;scoreB.textContent=b;timer.textContent=t}
+function change(x,n){if(x=='A')a=Math.max(0,a+n);else b=Math.max(0,b+n);show()}
+function toggleRaid(){if(int){clearInterval(int);int=null;raidBtn.textContent='▶ شروع'}else{raidBtn.textContent='⏸ روکو';int=setInterval(()=>{t--;show();if(t<=0){clearInterval(int);int=null;navigator.vibrate([500,200,500]);raids.push(nameA.value+' '+a+' - '+b+' '+nameB.value);history.innerHTML=raids.map((r,i)=>'ریڈ '+(i+1)+': '+r).join('<br>');t=30;raidBtn.textContent='▶ شروع';show()}},1000)}}
+function resetAll(){a=0;b=0;t=30;raids=[];history.innerHTML='';clearInterval(int);int=null;raidBtn.textContent='▶ شروع';show()}
+show();
 </script>
 </body>
 </html>
