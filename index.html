@@ -1,45 +1,125 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="ur">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kabaddi Score Board</title>
-<meta name="theme-color" content="#007a3d">
-<link rel="manifest" href='data:application/manifest+json,{"name":"Kabaddi Score Board","short_name":"Kabaddi","start_url":".","display":"standalone","background_color":"#111111","theme_color":"#007a3d","icons":[{"src":"IMG-20261226-WA0146.webp","sizes":"512x512","type":"image/webp"}]}'>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kabaddi Score Board VIP</title>
 <style>
-body{font-family:sans-serif;background:#111;color:#fff;text-align:center;margin:0;padding:15px}
-#splash{position:fixed;inset:0;background:#000;z-index:9;display:flex;align-items:center;justify-content:center}
-#splash img{width:100%;height:85%;object-fit:cover}
-h1{color:#00e676;margin:8px}
-.teams{display:flex;gap:10px}
-.team{flex:1;background:#222;border-radius:15px;padding:12px}
-input{width:90%;font-size:20px;text-align:center;padding:8px;border-radius:8px;border:0}
-.score{font-size:80px;font-weight:bold}
-button{font-size:24px;padding:12px 18px;margin:5px;border:0;border-radius:10px;background:#00c853;color:#fff}
-.minus{background:#d50000}
-#timer{font-size:55px;font-weight:bold;color:#ffeb3b;margin:10px}
-.big{width:95%;background:#ff6f00;color:#fff;font-size:26px;padding:15px}
-#history{background:#222;border-radius:12px;padding:10px;margin-top:12px;font-size:21px;text-align:center}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#fff;height:100dvh;overflow:hidden}
+#splash{position:fixed;inset:0;background:#000;z-index:9}
+#splash img{width:100%;height:100%;object-fit:cover}
+#app{height:100dvh;display:flex;flex-direction:column;padding:10px;gap:7px;background:radial-gradient(circle at top,#3a2a00,#000 65%);border:4px solid gold;border-radius:20px}
+h1{text-align:center;font-size:22px;color:gold}
+#match{font-size:52px;font-weight:bold;text-align:center;text-shadow:0 0 18px gold;line-height:1}
+#robot{font-size:52px;text-align:center;line-height:1}
+.hilna{animation:hilna .35s infinite}
+@keyframes hilna{0%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-10px) rotate(6deg)}100%{transform:translateY(0) rotate(-6deg)}}
+#raid{font-size:34px;font-weight:bold;text-align:center;color:#ffeb3b;background:#222;border:2px solid gold;border-radius:14px;padding:3px}
+.row{display:flex;gap:10px;flex:1;min-height:0}
+.team{flex:1;border-radius:18px;padding:10px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;border:3px solid #ffffff55}
+.red{background:linear-gradient(#e53935,#7f0000)}
+.blue{background:linear-gradient(#1e88e5,#0d2a6b)}
+.team input{width:100%;font-size:20px;font-weight:bold;text-align:center;border:0;border-radius:10px;padding:9px}
+.score{font-size:92px;font-weight:bold;line-height:1;text-shadow:0 4px 10px #000}
+button{border:0;border-radius:13px;padding:13px;font-size:18px;font-weight:bold}
+.plus{background:gold;color:#000;font-size:29px}
+.minus{background:#0007;color:#fff}
+.controls{display:flex;gap:8px}
+.controls button{flex:1;background:#fff;color:#000}
+.controls button:nth-child(3){background:gold}
 </style>
 </head>
 <body>
-<div id="splash"><img src="IMG-20261226-WA0146.webp"></div>
-<h1>Kabaddi Score Board</h1>
-<div class="teams">
-<div class="team"><input id="nameA" value="ٹیم A"><div class="score" id="scoreA">0</div><button onclick="change('A',1)">+1</button><button class="minus" onclick="change('A',-1)">-1</button></div>
-<div class="team"><input id="nameB" value="ٹیم B"><div class="score" id="scoreB">0</div><button onclick="change('B',1)">+1</button><button class="minus" onclick="change('B',-1)">-1</button></div>
+<div id="splash"><img src="splash.jpg" onerror="this.outerHTML='<h1 style=color:gold;text-align:center;margin-top:45vh>KABADDI SCORE BOARD VIP</h1>'"></div>
+
+<div id="app">
+<h1>🏆 KABADDI SCORE BOARD VIP 🏆</h1>
+<div id="match">40:00</div>
+<div id="robot">🤖</div>
+<div id="raid">RAID 30</div>
+
+<div class="row">
+<div class="team red">
+<input id="nameA" value="TEAM A">
+<div class="score" id="scoreA">0</div>
+<button class="plus" onclick="point('A',1)">+ POINT</button>
+<button class="minus" onclick="point('A',-1)">-1</button>
 </div>
-<div id="timer">30</div>
-<button class="big" id="raidBtn" onclick="toggleRaid()">▶ شروع</button>
-<button class="big" onclick="resetAll()">نیا میچ</button>
-<div id="history"></div>
+<div class="team blue">
+<input id="nameB" value="TEAM B">
+<div class="score" id="scoreB">0</div>
+<button class="plus" onclick="point('B',1)">+ POINT</button>
+<button class="minus" onclick="point('B',-1)">-1</button>
+</div>
+</div>
+
+<div class="controls">
+<button onclick="startMatch()">▶ START</button>
+<button onclick="pauseAll()">⏸ PAUSE</button>
+<button onclick="startRaid()">🥁 RAID</button>
+<button onclick="resetAll()">↺ RESET</button>
+</div>
+</div>
+
 <script>
-setTimeout(()=>{document.getElementById('splash').style.display='none'},3000);
-let a=0,b=0,t=30,int=null,raids=[];
-function show(){scoreA.textContent=a;scoreB.textContent=b;timer.textContent=t}
-function change(x,n){if(x=='A')a=Math.max(0,a+n);else b=Math.max(0,b+n);show()}
-function toggleRaid(){if(int){clearInterval(int);int=null;raidBtn.textContent='▶ شروع'}else{raidBtn.textContent='⏸ روکو';int=setInterval(()=>{t--;show();if(t<=0){clearInterval(int);int=null;navigator.vibrate([500,200,500]);raids.push(nameA.value+' '+a+' - '+b+' '+nameB.value);history.innerHTML=raids.map((r,i)=>'ریڈ '+(i+1)+': '+r).join('<br>');t=30;raidBtn.textContent='▶ شروع';show()}},1000)}}
-function resetAll(){a=0;b=0;t=30;raids=[];history.innerHTML='';clearInterval(int);int=null;raidBtn.textContent='▶ شروع';show()}
+setTimeout(()=>document.getElementById('splash').style.display='none',3000);
+let match=40*60,raid=30,a=0,b=0,timer=null,raidTimer=null;
+const $=id=>document.getElementById(id);
+function show(){
+$('match').textContent=String(Math.floor(match/60)).padStart(2,'0')+':'+String(match%60).padStart(2,'0');
+$('raid').textContent='RAID '+raid;
+$('scoreA').textContent=a;$('scoreB').textContent=b;
+}
+function dhol(){
+let ctx=new (window.AudioContext||window.webkitAudioContext)();
+[0,.22,.44,.66,.88].forEach(t=>{
+let o=ctx.createOscillator(),g=ctx.createGain();
+o.type='sine';
+o.frequency.setValueAtTime(160,ctx.currentTime+t);
+o.frequency.exponentialRampToValueAtTime(45,ctx.currentTime+t+.2);
+g.gain.setValueAtTime(1,ctx.currentTime+t);
+g.gain.exponentialRampToValueAtTime(.01,ctx.currentTime+t+.22);
+o.connect(g).connect(ctx.destination);
+o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.25);
+});
+}
+function bolo(text){
+let u=new SpeechSynthesisUtterance(text);
+u.lang='pa-IN';u.rate=.9;u.volume=1;
+speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function point(team,n){
+if(team=='A')a=Math.max(0,a+n);else b=Math.max(0,b+n);
+show();
+if(n>0)bolo((team=='A'?$('nameA').value:$('nameB').value)+' da point ho gaya hai');
+}
+function startMatch(){
+bolo('Match shuru ho gaya hai');
+clearInterval(timer);
+timer=setInterval(()=>{
+if(match>0){match--;show();}
+if(match==0){bolo('Match khatam ho gaya hai');clearInterval(timer);}
+},1000);
+}
+function startRaid(){
+raid=30;show();dhol();
+$('robot').classList.add('hilna');
+clearInterval(raidTimer);
+raidTimer=setInterval(()=>{
+if(raid>0){raid--;show();}
+if(raid==0){
+dhol();bolo('Raid da time khatam');
+$('robot').classList.remove('hilna');
+clearInterval(raidTimer);
+}
+},1000);
+}
+function pauseAll(){
+clearInterval(timer);clearInterval(raidTimer);
+$('robot').classList.remove('hilna');
+}
+function resetAll(){pauseAll();match=40*60;raid=30;a=0;b=0;show();}
 show();
 </script>
 </body>
