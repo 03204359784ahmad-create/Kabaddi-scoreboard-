@@ -2,124 +2,92 @@
 <html lang="ur">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kabaddi Score Board VIP</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#000;color:#fff;height:100dvh;overflow:hidden}
+body{margin:0;font-family:sans-serif;background:#111;color:#fff;text-align:center}
 #splash{position:fixed;inset:0;background:#000;z-index:9}
-#splash img{width:100%;height:100%;object-fit:cover}
-#app{height:100dvh;display:flex;flex-direction:column;padding:10px;gap:7px;background:radial-gradient(circle at top,#3a2a00,#000 65%);border:4px solid gold;border-radius:20px}
-h1{text-align:center;font-size:22px;color:gold}
-#match{font-size:52px;font-weight:bold;text-align:center;text-shadow:0 0 18px gold;line-height:1}
-#robot{font-size:52px;text-align:center;line-height:1}
-.hilna{animation:hilna .35s infinite}
-@keyframes hilna{0%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-10px) rotate(6deg)}100%{transform:translateY(0) rotate(-6deg)}}
-#raid{font-size:34px;font-weight:bold;text-align:center;color:#ffeb3b;background:#222;border:2px solid gold;border-radius:14px;padding:3px}
-.row{display:flex;gap:10px;flex:1;min-height:0}
-.team{flex:1;border-radius:18px;padding:10px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;border:3px solid #ffffff55}
-.red{background:linear-gradient(#e53935,#7f0000)}
-.blue{background:linear-gradient(#1e88e5,#0d2a6b)}
-.team input{width:100%;font-size:20px;font-weight:bold;text-align:center;border:0;border-radius:10px;padding:9px}
-.score{font-size:92px;font-weight:bold;line-height:1;text-shadow:0 4px 10px #000}
-button{border:0;border-radius:13px;padding:13px;font-size:18px;font-weight:bold}
-.plus{background:gold;color:#000;font-size:29px}
-.minus{background:#0007;color:#fff}
-.controls{display:flex;gap:8px}
-.controls button{flex:1;background:#fff;color:#000}
-.controls button:nth-child(3){background:gold}
+#splash img{width:100%;height:100%;object-fit:contain}
+h1{color:gold;margin:8px}
+#match{font-size:42px;font-weight:bold}
+#robot{font-size:70px}
+.dance{animation:d .3s infinite alternate}
+@keyframes d{from{transform:rotate(-8deg)}to{transform:rotate(8deg) scale(1.1)}}
+#raid{font-size:34px;color:yellow;font-weight:bold}
+.row{display:flex;gap:8px;padding:8px}
+.team{flex:1;border-radius:16px;padding:12px}
+.red{background:#c00}.blue{background:#06c}
+.score{font-size:80px;font-weight:bold}
+button{font-size:20px;padding:14px;border:0;border-radius:12px;margin:4px;font-weight:bold}
+input{width:90%;font-size:20px;text-align:center;border:0;border-radius:8px;padding:6px}
 </style>
 </head>
 <body>
 <div id="splash"><img src="IMG-20261226-WA0146.webp"></div>
-
-<div id="app">
-<h1>🏆 KABADDI SCORE BOARD VIP 🏆</h1>
+<h1>🏆 Kabaddi Score Board VIP 🏆</h1>
 <div id="match">40:00</div>
+<button onclick="matchStart()">▶ MATCH</button>
+<button onclick="matchReset()">RESET</button>
 <div id="robot">🤖</div>
 <div id="raid">RAID 30</div>
-
+<button onclick="raidStart()" style="background:gold">🥁 RAID 30</button>
 <div class="row">
 <div class="team red">
-<input id="nameA" value="TEAM A">
-<div class="score" id="scoreA">0</div>
-<button class="plus" onclick="point('A',1)">+ POINT</button>
-<button class="minus" onclick="point('A',-1)">-1</button>
+<input id="name1" value="TEAM A">
+<div class="score" id="s1">0</div>
+<button onclick="point(1,1)">+ POINT</button>
+<button onclick="point(1,-1)">-1</button>
 </div>
 <div class="team blue">
-<input id="nameB" value="TEAM B">
-<div class="score" id="scoreB">0</div>
-<button class="plus" onclick="point('B',1)">+ POINT</button>
-<button class="minus" onclick="point('B',-1)">-1</button>
+<input id="name2" value="TEAM B">
+<div class="score" id="s2">0</div>
+<button onclick="point(2,1)">+ POINT</button>
+<button onclick="point(2,-1)">-1</button>
 </div>
 </div>
-
-<div class="controls">
-<button onclick="startMatch()">▶ START</button>
-<button onclick="pauseAll()">⏸ PAUSE</button>
-<button onclick="startRaid()">🥁 RAID</button>
-<button onclick="resetAll()">↺ RESET</button>
-</div>
-</div>
-
 <script>
-setTimeout(()=>document.getElementById('splash').style.display='none,(5000);
-let match=40*60,raid=30,a=0,b=0,timer=null,raidTimer=null;
-const $=id=>document.getElementById(id);
+setTimeout(()=>document.getElementById('splash').style.display='none',5000);
+let a=0,b=0,mt=2400,rt=30,mi,ri;
 function show(){
-$('match').textContent=String(Math.floor(match/60)).padStart(2,'0')+':'+String(match%60).padStart(2,'0');
-$('raid').textContent='RAID '+raid;
-$('scoreA').textContent=a;$('scoreB').textContent=b;
+document.getElementById('s1').innerText=a;
+document.getElementById('s2').innerText=b;
+document.getElementById('match').innerText=
+Math.floor(mt/60)+':'+String(mt%60).padStart(2,'0');
+document.getElementById('raid').innerText='RAID '+rt;
+}
+function speak(t){
+let u=new SpeechSynthesisUtterance(t);u.lang='ur-PK';
+speechSynthesis.speak(u);
 }
 function dhol(){
-let ctx=new (window.AudioContext||window.webkitAudioContext)();
-[0,.22,.44,.66,.88].forEach(t=>{
-let o=ctx.createOscillator(),g=ctx.createGain();
-o.type='sine';
-o.frequency.setValueAtTime(160,ctx.currentTime+t);
-o.frequency.exponentialRampToValueAtTime(45,ctx.currentTime+t+.2);
-g.gain.setValueAtTime(1,ctx.currentTime+t);
-g.gain.exponentialRampToValueAtTime(.01,ctx.currentTime+t+.22);
-o.connect(g).connect(ctx.destination);
-o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.25);
-});
+let c=new AudioContext(),o=c.createOscillator(),g=c.createGain();
+o.frequency.value=90;o.connect(g);g.connect(c.destination);
+g.gain.setValueAtTime(1,c.currentTime);
+g.gain.exponentialRampToValueAtTime(.01,c.currentTime+.5);
+o.start();o.stop(c.currentTime+.5);
+let r=document.getElementById('robot');
+r.classList.add('dance');
+setTimeout(()=>r.classList.remove('dance'),3000);
 }
-function bolo(text){
-let u=new SpeechSynthesisUtterance(text);
-u.lang='pa-IN';u.rate=.9;u.volume=1;
-speechSynthesis.cancel();speechSynthesis.speak(u);
-}
-function point(team,n){
-if(team=='A')a=Math.max(0,a+n);else b=Math.max(0,b+n);
+function point(t,n){
+if(t==1)a=Math.max(0,a+n);else b=Math.max(0,b+n);
 show();
-if(n>0)bolo((team=='A'?$('nameA').value:$('nameB').value)+' da point ho gaya hai');
+if(n>0){dhol();speak(document.getElementById('name'+t).value+' ko point mil gaya');}
 }
-function startMatch(){
-bolo('Match shuru ho gaya hai');
-clearInterval(timer);
-timer=setInterval(()=>{
-if(match>0){match--;show();}
-if(match==0){bolo('Match khatam ho gaya hai');clearInterval(timer);}
+function matchStart(){
+clearInterval(mi);
+mi=setInterval(()=>{if(mt>0){mt--;show()}},1000);
+}
+function matchReset(){mt=2400;a=0;b=0;rt=30;show()}
+function raidStart(){
+rt=30;show();dhol();speak('Raid shuru');
+clearInterval(ri);
+ri=setInterval(()=>{
+rt--;show();
+if(rt<=5&&rt>0)dhol();
+if(rt<=0){clearInterval(ri);dhol();speak('Raid khatam')}
 },1000);
 }
-function startRaid(){
-raid=30;show();dhol();
-$('robot').classList.add('hilna');
-clearInterval(raidTimer);
-raidTimer=setInterval(()=>{
-if(raid>0){raid--;show();}
-if(raid==0){
-dhol();bolo('Raid da time khatam');
-$('robot').classList.remove('hilna');
-clearInterval(raidTimer);
-}
-},1000);
-}
-function pauseAll(){
-clearInterval(timer);clearInterval(raidTimer);
-$('robot').classList.remove('hilna');
-}
-function resetAll(){pauseAll();match=40*60;raid=30;a=0;b=0;show();}
 show();
 </script>
 </body>
